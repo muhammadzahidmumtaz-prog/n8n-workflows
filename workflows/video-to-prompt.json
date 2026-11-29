@@ -1,0 +1,470 @@
+{
+  "name": "Video to Prompt",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Video to Prompt",
+        "formDescription": "Upload a short video or paste a video link, and get a prompt to generate a similar video.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Video",
+              "fieldType": "file",
+              "acceptFileTypes": "video/*"
+            },
+            {
+              "fieldLabel": "Video URL"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "393e1471-dabc-4f06-bf02-c91acbd510ee",
+      "name": "On form submission",
+      "webhookId": "4773e4d7-f287-44b8-b6a7-7615a672b2d3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f8c9e5cd-5344-41db-8383-b5dae5504c95",
+              "leftValue": "={{ $json['Video URL'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b0d172a5-db47-465f-9a3e-e1107d413e61",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json['Video URL'] }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "Video"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "6960041d-3471-4079-9602-adf2df53ed89",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "sendTo": "munna14111978@gmail.com",
+        "subject": "Your Video Prompt",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        -96
+      ],
+      "id": "46ae153d-96bc-482f-a011-d8fcebb56986",
+      "name": "Send a message",
+      "webhookId": "9f73a118-3950-4a15-bf40-7022af9a9d13",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RAb5U40spZK4inxo",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "default",
+        "title": "={{ 'Video Prompt - ' + $now.toFormat('dd MMM yyyy, hh:mm a') }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        80
+      ],
+      "id": "40c89c6d-b59f-4138-a6ef-6804763e3f8c",
+      "name": "Create a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "2nmkwHb5YbXhWm7R",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Set output').item.json.output }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        80
+      ],
+      "id": "e254e4ea-d278-44d9-a907-8a2988f1d284",
+      "name": "Update a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "2nmkwHb5YbXhWm7R",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/upload/v1beta/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Goog-Upload-Protocol",
+              "value": "multipart"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "metadata",
+              "value": "={{ JSON.stringify({ file: { displayName: $binary.Video ? $binary.Video.fileName : $binary.data.fileName } }) }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "=file",
+              "inputDataFieldName": "Video"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "921cc57a-cadc-46d0-8773-fd2a50b13fd7",
+      "name": "Upload Video to Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xte00JcPvq6MeMIt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Upload Video to Gemini').item.json.file.uri }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1184,
+        192
+      ],
+      "id": "05fbf5c2-f62e-4c3c-b769-f7146eb5c70d",
+      "name": "Check File Status",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xte00JcPvq6MeMIt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f6d2dfb5-ff7b-4da2-aa11-b6c72072969f",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "ACTIVE",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1408,
+        192
+      ],
+      "id": "77ed35f1-bb77-4124-999a-54b1be2a0aba",
+      "name": "File Ready?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"fileData\": {\n            \"mimeType\": \"{{ $json.mimeType }}\",\n            \"fileUri\": \"{{ $json.uri }}\"\n          }\n        },\n        {\n          \"text\": \"Watch this video carefully and write a detailed video-generation prompt for creating a very similar video. Cover the main subject, the scene and setting, the action and movement, camera movement and angle, style, colours, lighting, mood, and how long the video should be. Give me ONE ready-to-paste prompt first, then a shorter version below it. Write in simple English.\"\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1472,
+        96
+      ],
+      "id": "f9be0434-4854-4c9e-97a2-b18076bcfc15",
+      "name": "Generate Video Prompt",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xte00JcPvq6MeMIt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        288
+      ],
+      "id": "0cb7d31f-3049-4f86-bb88-6a14a2a803d3",
+      "name": "Wait for Processing",
+      "webhookId": "53a2ced8-2ea7-4c9d-8396-014df78d8245"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a303759f-c32b-4e4b-a73c-2e416dcd683a",
+              "name": "output",
+              "value": "={{ $json.candidates[0].content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1584,
+        96
+      ],
+      "id": "fda0156d-6019-497f-987b-b70b65404814",
+      "name": "Set output"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upload Video to Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Upload Video to Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a document": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Video to Gemini": {
+      "main": [
+        [
+          {
+            "node": "Check File Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check File Status": {
+      "main": [
+        [
+          {
+            "node": "File Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "File Ready?": {
+      "main": [
+        [
+          {
+            "node": "Generate Video Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait for Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Processing": {
+      "main": [
+        [
+          {
+            "node": "Check File Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Video Prompt": {
+      "main": [
+        [
+          {
+            "node": "Set output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set output": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "eaff2ca4-9aa3-4c5f-9137-af82c86c05c4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b84b43ceccd7549473a64ac9488456c7e64fce764c8838c71ccf17a4c1d1ee09"
+  },
+  "nodeGroups": [],
+  "id": "7QdIaUuMJAyzFSxy",
+  "tags": []
+}

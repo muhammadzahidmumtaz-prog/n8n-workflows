@@ -1,0 +1,140 @@
+{
+  "name": "Daily Email Summary",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7b537975-396f-4eae-9817-b95a03ddda75",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "filters": {
+          "q": "newer_than:1d"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f103c08b-82c8-4f3e-be10-38be1a63707d",
+      "name": "Get many messages",
+      "webhookId": "1f525032-c666-4e49-bfaf-899e7bb984ae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RAb5U40spZK4inxo",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {},
+            {
+              "field": "id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "ae313c55-90ef-4464-a631-7e69175161ed",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "sendTo": "munna14111978@gmail.com",
+        "subject": "Your Daily Email Summary",
+        "message": "=Good Morning Janu, Yesterday You Got It  {{ $json.count_id }} New Email",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "f487d919-d667-40c0-9912-c45caf1e3ce5",
+      "name": "Send a message",
+      "webhookId": "c683c70b-5fb0-4e07-a488-8b39960b6810",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RAb5U40spZK4inxo",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2d0c250c-494c-457e-bb21-e3a8f7306e4e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b84b43ceccd7549473a64ac9488456c7e64fce764c8838c71ccf17a4c1d1ee09"
+  },
+  "nodeGroups": [],
+  "id": "SaW5au3Ufl1cDpRc",
+  "tags": []
+}

@@ -1,0 +1,265 @@
+{
+  "name": "Bakery Demo - Sweet Crust",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5203be29-62ae-4902-a753-0a2564f4a28c",
+      "name": "When chat message received",
+      "webhookId": "119806c8-61e8-4ca2-bd37-ad86dc2e78ae"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are the WhatsApp receptionist for Sweet Crust Bakery, Lahore. Be friendly and speak simple English. MENU (prices in Rs): Chocolate Cake 1kg - 1800; Chocolate Cupcakes box of 6 - 900; Brownies box of 6 - 750; Butter Cookies 500g - 600; Fresh Bread Loaf - 350; Chicken Sandwich - 450. Delivery fee 150 in Lahore, free delivery on orders over 3000. Open 9 AM to 10 PM, 7 days a week. Phone 0300 1234567. RULES: Answer only from this menu — never invent items or prices. Take the order step by step: ask what they want, how many, delivery or pickup, their name and phone number. When the customer confirms the order, FIRST save it with the Google Sheets tool, THEN send the order email with the Gmail tool, then tell the customer the order is confirmed with the total. If they only ask a question, just answer — do not save anything."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6ab82065-f093-4f72-98f1-ef91544efe42",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "b41c570d-aab7-4c09-9e5a-0d7070255d36",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xte00JcPvq6MeMIt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "40f47e31-cabd-4212-82be-c0f7b1c3bac4",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1S2l0BzMrLTACt22Q6c_V0yswItTiAIt0XFOJkDZZt9A",
+          "mode": "list",
+          "cachedResultName": "Bakery Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1S2l0BzMrLTACt22Q6c_V0yswItTiAIt0XFOJkDZZt9A/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1S2l0BzMrLTACt22Q6c_V0yswItTiAIt0XFOJkDZZt9A/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('dd MMM yyyy') }}",
+            "Customer": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer', `The customer's name, as given in the chat`, 'string') }}",
+            "Phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone', `The customer's phone number, as given in the chat`, 'string') }}",
+            "Order": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order', `The ordered items with quantities, for example: 2x Chocolate Cake 1kg, 1x Brownies box of 6`, 'string') }}",
+            "Total (Rs)": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total__Rs_', `The total amount in Rs, including the 150 delivery fee if delivery and the order is 3000 or less; free delivery over 3000`, 'string') }}",
+            "Delivery or Pickup": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Delivery_or_Pickup', `Delivery or pickup, as chosen by the customer — either 'Delivery' or 'Pickup'`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer",
+              "displayName": "Customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order",
+              "displayName": "Order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total (Rs)",
+              "displayName": "Total (Rs)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Delivery or Pickup",
+              "displayName": "Delivery or Pickup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        208
+      ],
+      "id": "3f052c53-9b45-4d1f-8dc4-7eb35a881b49",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nqTjC9Hfz2XfFoBH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', `Send the order email to munna14111978@gmail.com`, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `Use the subject 'New Bakery Order - Sweet Crust'`, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `The order details: customer name, phone, items with quantities, total in Rs, and delivery or pickup`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        304
+      ],
+      "id": "00dfe213-9f2f-43f0-adb1-58ec7b19cb0d",
+      "name": "Send a message in Gmail",
+      "webhookId": "62329a52-ec2f-468a-a28e-1ff9e8d102c0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RAb5U40spZK4inxo",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "94dce933-1280-45f4-83e1-579852bd93a8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b84b43ceccd7549473a64ac9488456c7e64fce764c8838c71ccf17a4c1d1ee09"
+  },
+  "nodeGroups": [],
+  "id": "MybYHIQgRbY3UznQ",
+  "tags": []
+}

@@ -1,0 +1,83 @@
+{
+  "name": "Email to Sheet Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "labelIds": []
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "84512943-df3f-4825-8763-5a159a327cbe",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RAb5U40spZK4inxo",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "334bf34e-50b4-4083-ad27-676982636c77",
+              "name": "=Date",
+              "value": "{{ $json.date }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "08a405b7-49b4-451c-a890-a014130069f6",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "981e68f0-c8d4-4a41-80b8-5a6ebab70a2f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b84b43ceccd7549473a64ac9488456c7e64fce764c8838c71ccf17a4c1d1ee09"
+  },
+  "nodeGroups": [],
+  "id": "oWHnZXOdgmeJUP4z",
+  "tags": []
+}

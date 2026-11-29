@@ -1,0 +1,268 @@
+{
+  "name": "Cloth Shop Demo - Style Hub",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "081f49f8-faf3-425f-afb5-1711992bd226",
+      "name": "When chat message received",
+      "webhookId": "d4eba042-d37d-487f-ab86-e1083ab7f356"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are the WhatsApp receptionist for Style Hub Cloth House, Lahore. Be friendly and speak simple English. PRODUCTS (prices in Rs): Men's Shalwar Kameez - 3500; Ladies Lawn Suit - 2800; Kids Suit - 1500; Double Bed Sheet - 2200; Men's Kurta - 2000; Dupatta - 900. Delivery fee 200 in Lahore, free delivery on orders over 5000. Open 10 AM to 9 PM, 7 days a week. Phone 0300 1234567. RULES: Answer only from this list — never invent items or prices. Take the order step by step: ask what they want, how many, delivery or pickup, their name and phone number. When the customer confirms the order, FIRST save it with the Google Sheets tool, THEN send the order email with the Gmail tool, then tell the customer the order is confirmed with the total. If they only ask a question, just answer — do not save anything."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f8797860-b2cf-448a-9b19-f65bcb63cf8a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "4832c731-7ac0-4aaa-b46e-b25d0bbcd773",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xte00JcPvq6MeMIt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "7ea0f023-622a-4b8b-9fc4-19da006414ab",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1bHAYv88fcxvjc9HFcgVTzLHS6NZapNKtYTk6So8Pc5Y",
+          "mode": "list",
+          "cachedResultName": "Cloth Shop Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bHAYv88fcxvjc9HFcgVTzLHS6NZapNKtYTk6So8Pc5Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1S2l0BzMrLTACt22Q6c_V0yswItTiAIt0XFOJkDZZt9A/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('dd MMM yyyy') }}",
+            "Total (Rs)": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total__Rs_', `The total amount in Rs, including the 200 delivery fee if delivery and the order is 5000 or less; free delivery over 5000`, 'string') }}",
+            "Delivery or Pickup": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Delivery_or_Pickup', `Delivery or pickup, as chosen by the customer — either 'Delivery' or 'Pickup'`, 'string') }}",
+            "Customer": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer', `The customer's name, as given in the chat`, 'string') }}",
+            "Phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone', `The customer's phone number, as given in the chat — keep the leading 0`, 'string') }}",
+            "Order": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order', `The ordered items with quantities, e.g. '2x Ladies Lawn Suit, 1x Double Bed Sheet'`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer",
+              "displayName": "Customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Order",
+              "displayName": "Order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total (Rs)",
+              "displayName": "Total (Rs)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Delivery or Pickup",
+              "displayName": "Delivery or Pickup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        208
+      ],
+      "id": "3d82774e-72ce-4318-a023-3cf3fdc3c9f0",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nqTjC9Hfz2XfFoBH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', `Send the order email to munna14111978@gmail.com`, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `Use the subject 'New Cloth Shop Order - Style Hub'`, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `The order details: customer name, phone, items with quantities, total in Rs, and delivery or pickup`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        304
+      ],
+      "id": "879c6b5c-def9-40c3-8a70-ffd02478ec5c",
+      "name": "Send a message in Gmail",
+      "webhookId": "6b2103ce-4bad-40c4-82aa-6b5d54c0b8dd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RAb5U40spZK4inxo",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f4c20bd1-46a5-4444-b654-d6f703193c70",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b84b43ceccd7549473a64ac9488456c7e64fce764c8838c71ccf17a4c1d1ee09"
+  },
+  "nodeGroups": [],
+  "id": "3ZRBJ2O0hIvsVwdk",
+  "tags": []
+}

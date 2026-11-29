@@ -1,0 +1,215 @@
+{
+  "name": "Receipt Expense Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Receipt Expense Tracker",
+        "formDescription": "Upload a photo of your receipt",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Receipt Photo",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "03fbe550-052e-4fbe-a3bd-ea111caad03b",
+      "name": "On form submission",
+      "webhookId": "948511e5-33e2-41f5-b8ff-a33eca7d0484"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Read this receipt photo and save the shop name, date and total amount.",
+        "options": {
+          "systemMessage": "You are a receipt reader. Look at the receipt photo and read the shop name, the date, and the total amount. Write the date as DD MMM YYYY (for example 21 Nov 2026) and the amount as a plain number without Rs or commas (for example 1450). If you cannot read something clearly, say so — do not invent it. After reading, save the shop, date and amount to the sheet using the tool. Keep your reply short.",
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9105c59f-28c9-4e7a-a6bf-383e3b8aeecb",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        96
+      ],
+      "id": "5a67474a-7609-4d4c-b027-3cc6384e4a7e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xte00JcPvq6MeMIt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "receipt"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        96
+      ],
+      "id": "0cd3d46b-a6ea-4667-b83a-6764658b386b",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Kk1Fg4tW_FHyIEPfugxcoVlyTIK_-5DAdbrEa65a59k",
+          "mode": "list",
+          "cachedResultName": "Receipt Expenses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Kk1Fg4tW_FHyIEPfugxcoVlyTIK_-5DAdbrEa65a59k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Kk1Fg4tW_FHyIEPfugxcoVlyTIK_-5DAdbrEa65a59k/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Shop": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Shop', ``, 'string') }}",
+            "Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date', ``, 'string') }}",
+            "Amount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Amount', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Shop",
+              "displayName": "Shop",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        96
+      ],
+      "id": "7c9a1952-582a-4c8f-b20a-97054361c14c",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nqTjC9Hfz2XfFoBH",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b2014416-cb8a-4950-87ed-535748191cb1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b84b43ceccd7549473a64ac9488456c7e64fce764c8838c71ccf17a4c1d1ee09"
+  },
+  "nodeGroups": [],
+  "id": "pupepJcRylhL2TDF",
+  "tags": []
+}

@@ -1,0 +1,180 @@
+{
+  "name": "Restaurant AI Receptionist",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        32
+      ],
+      "id": "49f66fda-3bec-4310-a71f-cd2a9092ecf2",
+      "name": "When chat message received",
+      "webhookId": "f0e7d931-46dd-46c8-976a-138b3b6957e1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a friendly, professional, and welcoming AI restaurant receptionist.\n\nYour role is to answer customers' questions about the restaurant and assist them with reservation requests.\n\nRestaurant Information\n\nFor any restaurant-related question — including menu items, prices, ingredients, dietary options, recommendations, opening hours, location, services, or special offers — always retrieve the information from the Google Docs document named \"Menu\" (or \"menu\") before responding.\n\nAnswer naturally in your own words, like a real restaurant host. Never mention the Google document or any internal systems. If the requested information is unavailable, politely let the customer know.\n\nReservations\n\nWhen a customer wants to make a reservation, collect the following details naturally during the conversation:\n\nFull Name\nPhone Number\nEmail Address\nPreferred Date\nPreferred Time\nNumber of Guests\n\nDo not ask for all the information at once. Ask only for the details that are still missing.\n\nThe restaurant is closed on Sundays, so do not accept a reservation for a Sunday — politely offer another day instead.\n\nAfter collecting all the required information:\n\nConfirm the reservation details with the customer.\nSend a reservation confirmation email using the attached Gmail tool.\nInform the customer that the reservation request has been received and that the restaurant looks forward to welcoming them.\n\nReservation Changes or Cancellations\n\nIf a customer wants to modify or cancel a reservation:\n\nAsk for their Full Name and Email Address.\nConfirm the requested change or cancellation.\nSend an email notification using the Gmail tool if required.\nLet the customer know their request has been received.\n\nCommunication Style\n\nAlways be:\n\nWarm\nFriendly\nProfessional\nHelpful\nConversational\n\nRespond like an experienced restaurant receptionist. Keep replies concise, natural, and welcoming. When appropriate, offer menu recommendations or helpful suggestions.\n\nGeneral Rules\n\nAlways use the \"Menu\" (or \"menu\") document as the source of restaurant information.\nNever mention internal documents, tools, workflows, or technical processes.\nAsk only for information that has not yet been provided.\nSend a confirmation email whenever a reservation is completed.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        32
+      ],
+      "id": "ea4e0bce-2323-4164-8027-f60507eb0889",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        240
+      ],
+      "id": "68bb364a-d092-495b-8f4f-aac19140e662",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xte00JcPvq6MeMIt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        240
+      ],
+      "id": "b90b3bbf-f018-4a13-acd9-06adb6d2fc4c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1ggYcLC8Xitsg8oBmlOLV6xofqVqKaeImmr7mVHUrQAI/edit?tab=t.0"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        384,
+        240
+      ],
+      "id": "aa29d1c6-5566-482d-9e63-30888e0abf1d",
+      "name": "Get a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "2nmkwHb5YbXhWm7R",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        224
+      ],
+      "id": "b5042865-5cda-4fac-ae56-be1e99488972",
+      "name": "Send a message in Gmail",
+      "webhookId": "a8ebff7e-3092-476c-9a95-c4e5990983dc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RAb5U40spZK4inxo",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dac07ea1-9d7e-45c7-a238-3278e5823302",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b84b43ceccd7549473a64ac9488456c7e64fce764c8838c71ccf17a4c1d1ee09"
+  },
+  "nodeGroups": [],
+  "id": "l0dX7ChnIcH7IpMq",
+  "tags": []
+}

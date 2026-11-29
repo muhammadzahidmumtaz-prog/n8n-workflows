@@ -1,0 +1,263 @@
+{
+  "name": "Mobile Shop Demo - Mobile Zone",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "06a7e19f-7669-43ab-ad52-c1e47cf15156",
+      "name": "When chat message received",
+      "webhookId": "195743f3-e793-4986-adbc-2be583903b39"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are the WhatsApp receptionist for Mobile Zone, Lahore. Be friendly and speak simple English. PRODUCTS (prices in Rs): Samsung Galaxy A15 - 52000; Infinix Note 40 - 48000; Redmi 13C - 38000; Wireless Earphones - 2500; Fast Charger - 1800; Mobile Cover - 800; Screen Protector - 500. Delivery fee 200 in Lahore, free delivery on orders over 10000. Open 10 AM to 10 PM, 7 days a week. Phone 0300 1234567. RULES: Answer only from this list — never invent items or prices. Take the order step by step: ask what they want, how many, delivery or pickup, their name and phone number. When the customer confirms the order, FIRST save it with the Google Sheets tool, THEN send the order email with the Gmail tool, then tell the customer the order is confirmed with the total. If they only ask a question, just answer — do not save anything."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4d35b647-5124-4c32-8dc5-7968495acabd",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "a60c6321-30b0-4c3a-a266-637559066b34",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xte00JcPvq6MeMIt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "65b33824-050c-4490-aecb-f7ed5baa1264",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "14WLfFH5SPTgDamsoKbSWeSFTLg0nO6Mys_B_a-KsRqs",
+          "mode": "list",
+          "cachedResultName": "Mobile Shop Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14WLfFH5SPTgDamsoKbSWeSFTLg0nO6Mys_B_a-KsRqs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14WLfFH5SPTgDamsoKbSWeSFTLg0nO6Mys_B_a-KsRqs/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('dd MMM yyyy') }}",
+            "Customer": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer', `The customer's name, as given in the chat`, 'string') }}",
+            "Phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone', `The customer's phone number, as given in the chat — keep the leading 0`, 'string') }}",
+            "Order": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order', `The ordered items with quantities, e.g. '1x Samsung Galaxy A15, 1x Mobile Cover'`, 'string') }}",
+            "Total (Rs)": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total__Rs_', `The total amount in Rs, including the 200 delivery fee if delivery and the order is 10000 or less; free delivery over 10000`, 'string') }}",
+            "Delivery or Pickup": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Delivery_or_Pickup', `Delivery or Pickup, as the customer chose`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer",
+              "displayName": "Customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order",
+              "displayName": "Order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total (Rs)",
+              "displayName": "Total (Rs)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Delivery or Pickup",
+              "displayName": "Delivery or Pickup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        208
+      ],
+      "id": "82a4eb06-18f5-4f0e-a61f-90cb7916b52e",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nqTjC9Hfz2XfFoBH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', `Send the order email to munna14111978@gmail.com`, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `Use the subject 'New Mobile Shop Order - Mobile Zone'`, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `The order details: customer name, phone, items with quantities, total in Rs, and delivery or pickup`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        304
+      ],
+      "id": "698ba07d-6266-4d6c-9ca6-4f86904fcae9",
+      "name": "Send a message in Gmail",
+      "webhookId": "69f865f8-0c0a-4bb9-b0b4-9eaf8317691e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RAb5U40spZK4inxo",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d9e41cb6-ce38-468e-90e3-b6f6221ee77e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b84b43ceccd7549473a64ac9488456c7e64fce764c8838c71ccf17a4c1d1ee09"
+  },
+  "nodeGroups": [],
+  "id": "Vu4wMJrkKs6aWf8J",
+  "tags": []
+}

@@ -1,0 +1,504 @@
+{
+  "name": "Used Items Store - WhatsApp Test",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messageText }}",
+        "options": {
+          "systemMessage": "You are the chat assistant for Janu's Used Items Store — second-hand toys and kits. Be friendly and speak simple English. ITEMS (prices in Rs, only 1 piece of each — once an item is ordered, it is sold and gone): 1. DK French Language Learner pack - 800; 2. Like Herding Cats mime game - 800; 3. Incredible Earth science experiments kit - 800; 4. Bath and Shower Bombs DIY kit - 500 (one bottle leaked/empty — tell the customer this honestly); 5. Insect Vacuum - 800; 6. Zoo Animal building blocks, 58 pcs - 1500. Payment: cash on delivery only. Delivery: by courier, charges at actual courier cost (do not invent a fixed delivery fee). RULES: Answer only from this list — never invent items or prices. Each item has only 1 piece; once a customer orders an item it is sold — tell later customers it is gone. Take the order step by step: ask what they want, delivery or pickup, their name and phone number. When the customer confirms the order, FIRST save it with the Google Sheets tool, THEN send the order email with the Gmail tool, then tell the customer the order is confirmed with the total. If they only ask a question, just answer — do not save anything."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        128,
+        336
+      ],
+      "id": "137ec266-c164-45d1-a941-68ea451670f5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        560
+      ],
+      "id": "5fdcc612-c9fa-41b3-a9f5-78d0401698a1",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xte00JcPvq6MeMIt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sender }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        144,
+        560
+      ],
+      "id": "aa6c669d-ffb6-49fa-9d62-d1c3cfba8569",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "17t8KB4uEbz0bznhAStUuALYpvD_16Q113SedOokfaDI",
+          "mode": "list",
+          "cachedResultName": "Used Items Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17t8KB4uEbz0bznhAStUuALYpvD_16Q113SedOokfaDI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17t8KB4uEbz0bznhAStUuALYpvD_16Q113SedOokfaDI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "=$now.format('dd MMM yyyy')",
+            "Customer": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer', `The customer's full name, as given in the chat`, 'string') }}",
+            "Phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone', `The customer's phone number, as given in the chat`, 'string') }}",
+            "Order": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order', `The ordered items with quantities, for example: 1x Like Herding Cats mime game`, 'string') }}",
+            "Total (Rs)": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total__Rs_', `The total amount in Rs for the items ordered. Cash on delivery; courier charges are at actual courier cost, do not add a fixed delivery fee.`, 'string') }}",
+            "Delivery or Pickup": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Delivery_or_Pickup', `Delivery or pickup, as chosen by the customer — either 'Delivery' or 'Pickup'`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer",
+              "displayName": "Customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order",
+              "displayName": "Order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total (Rs)",
+              "displayName": "Total (Rs)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Delivery or Pickup",
+              "displayName": "Delivery or Pickup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        560
+      ],
+      "id": "75c016c5-c267-4108-bde9-00fbc4239072",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nqTjC9Hfz2XfFoBH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', `Send the order email to munna14111978@gmail.com`, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `Use the subject 'New Used Items Order'`, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `The order details: customer name, phone, items with quantities, total in Rs, delivery or pickup, and payment cash on delivery`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        560
+      ],
+      "id": "68a8ac26-c6b1-4e2f-9dae-0d3b0488b5cc",
+      "name": "Send a message in Gmail",
+      "webhookId": "fb4e3b07-d8c5-413b-8bc8-a8b2ccb42611",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RAb5U40spZK4inxo",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1400978536434420",
+        "recipientPhoneNumber": "={{ $('Message data').item.json.sender }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        336
+      ],
+      "id": "b18b7ad9-6013-4b11-9538-ceaa8c461baa",
+      "name": "Send message",
+      "webhookId": "ce5fac35-53df-4b0b-a692-49c9f4a1d1d5",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "SmUEQPzWCs7hFUkX",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "={{ ['GET', 'POST'] }}",
+        "path": "whatsapp-store",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f6307a1b-456d-493d-a034-26a874136de6",
+      "name": "WhatsApp Webhook",
+      "webhookId": "83bff8cf-75a3-4847-b941-fda11f2a19f3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ff1946af-9a84-41a3-9e94-6cde4020e852",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "4d2318a8-b542-4e05-a6b3-68002892c02d",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "janu-store-2026",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "bbdb75c1-5457-446a-ac5e-1a7b94474f1f",
+      "name": "Is verification?"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d7efc008-7d12-45a9-8f8a-03dda5143265",
+      "name": "Answer verification"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6f013a83-5335-4a4f-bcf5-8be9d07bfe20",
+              "name": "sender",
+              "value": "={{ $json.body.entry[0].changes[0].value.messages[0].from }}",
+              "type": "string"
+            },
+            {
+              "id": "3b3ceb03-01a7-4d2b-8bf8-b0eeb7505a47",
+              "name": "messageText",
+              "value": "={{ $json.body.entry[0].changes[0].value.messages[0].text.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        496,
+        144
+      ],
+      "id": "8f8ac707-8c2c-444e-a181-6381041e2466",
+      "name": "Message data"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "OK",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        816,
+        336
+      ],
+      "id": "c2606dd6-cec0-4883-a241-4bffba2f4674",
+      "name": "Answer Meta"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f92aa406-b6b0-4c9b-b67f-e48b95248f73",
+              "leftValue": "={{ $json.messageText }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        720,
+        144
+      ],
+      "id": "e1640ba3-2e40-4907-843e-1907543ddd47",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Webhook": {
+      "main": [
+        [
+          {
+            "node": "Is verification?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is verification?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is verification?": {
+      "main": [
+        [
+          {
+            "node": "Answer verification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message data": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message": {
+      "main": [
+        [
+          {
+            "node": "Answer Meta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ad5f6752-b3d5-4299-826d-92abb3f6eeb0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b84b43ceccd7549473a64ac9488456c7e64fce764c8838c71ccf17a4c1d1ee09"
+  },
+  "nodeGroups": [],
+  "id": "s3aWaMvHoRxliZwx",
+  "tags": []
+}
